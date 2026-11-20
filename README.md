@@ -1,106 +1,82 @@
-# RayClay Tutorial App
+# RayClay Template
 
-A small RayClay application with a collapsible sidebar, browser-style zoom,
-a tintable SVG logo, and a custom cross-platform titlebar.
+A starter app for [RayClay](https://github.com/impizulu/rayclay) with a custom titlebar, a
+collapsible sidebar, browser-style zoom and a page that calls a web API. The app follows RayClay
+best practices and is structured to be scalable.
 
-RayClay is fetched from GitHub at configure time, so there is no library source
-in this repository. `GIT_TAG main` follows the latest release.
-
-To pin a version, replace `main` in `CMakeLists.txt` with a commit SHA. Do that
-for anything you intend to keep building: `main` moves to each new release, and
-a release can change the API.
+To make it yours, set `APP_TITLE` in `src/app/app.h`, replace every `app` in `CMakeLists.txt`
+with your program's name (it is then `build/<name>`, on Windows `build\Release\<name>.exe`), and
+replace the logo (`rayclay-logo-mono.svg`) and the window icon (`app-icon.png`) in
+`assets/icons/` with your own under the same names. `LICENSE` covers the template's code: keep
+its notice in your app and add your own copyright line above it.
 
 ## Prerequisites
 
-CMake 3.21 or newer, a C compiler, and git.
+CMake 3.21 or newer, git, and a C11 compiler (the app's own code needs only C99):
 
-On Linux, RayClay's vendored GLFW needs the X11 and Wayland development headers.
-On Debian and Ubuntu:
+- Debian, Ubuntu: `sudo apt install build-essential cmake git pkg-config xorg-dev libwayland-dev
+  libxkbcommon-dev libgl1-mesa-dev`
+- macOS: `xcode-select --install`, and CMake from [cmake.org](https://cmake.org) or Homebrew.
+- Windows: Visual Studio with the "Desktop development with C++" workload, and
+  [Git](https://git-scm.com). Run the commands in a "Developer PowerShell for VS".
 
-```sh
-sudo apt install libwayland-dev libxkbcommon-dev xorg-dev
+## Build and run
+
 ```
-
-macOS and Windows need only the compiler toolchain. RayClay's own
-[getting-started guide](https://github.com/impizulu/rayclay/blob/main/docs/getting-started.md)
-is the canonical list if your distribution differs.
-
-## Build
-
-Linux and macOS:
-
-```sh
-cmake -S . -B build
-cmake --build build --parallel 4
-./build/app
-```
-
-Windows with a multi-configuration generator:
-
-```powershell
 cmake -S . -B build
 cmake --build build --config Release --parallel 4
-.\build\Release\app.exe
+./build/app                     # Windows: .\build\Release\app.exe
 ```
 
-This builds Release by default. RayClay only defaults itself to Release when it
-is the top-level project, which it is not here, so `CMakeLists.txt` sets the
-default on this side.
+For a Debug build, configure with `-DCMAKE_BUILD_TYPE=Debug` and build with `--config Debug`
+(Windows: `.\build\Debug\app.exe`). Every build copies `assets/` beside the program, so the app
+finds its icons wherever it starts from.
 
-While developing a custom titlebar, build `Debug` instead. A debug build checks
-the two things a custom band has to get right and names them: that the band is
-tagged `RC_ID_WINDOW_DRAG`, and that its height matches the strip the OS treats
-as draggable. Both checks are compiled out by `NDEBUG`.
+## The RayClay version
 
-The first configure clones RayClay into `build/_deps/`, which needs network
-access; later builds in the same directory reuse it. For an air-gapped or
-CI-cached build, clone RayClay once yourself and pass
-`-DFETCHCONTENT_SOURCE_DIR_RAYCLAY=/path/to/rayclay`, which skips the download
-entirely.
-
-Run the executable from the repository root: the window icon and the SVG
-artwork are loaded at runtime from `assets/icons/`, by a path relative to the
-working directory. On Wayland the window icon is a no-op by design, because the
-compositor owns it; check it under X11, Windows or macOS.
-
-## Editor setup
-
-Configure once before opening the project in an editor:
-
-```sh
-cmake -S . -B build
-```
-
-That writes `build/compile_commands.json`, which is how an editor discovers the
-include paths and, more importantly, *which compiler* to ask for the system
-header locations. Without it an editor has nothing to work from and marks
-includes unresolvable - system headers such as `<stdlib.h>` included - while the
-build itself is perfectly fine.
-
-clangd-based editors find the database in `build/` unaided. In VS Code, install
-the **CMake Tools** extension and let it configure the project: it supplies
-IntelliSense directly and needs no database path at all. To drive the C/C++
-extension without it, set `C_Cpp.default.compileCommands` to
-`${workspaceFolder}/build/compile_commands.json`.
-
-If the warnings outlive a configure, run **C/C++: Reset IntelliSense Database**
-from the command palette. The extension caches hard, and a stale cache looks
-exactly like a broken include path.
-
-## Layout
+The first configure downloads RayClay into `build/_deps/` at the tag `CMakeLists.txt` names,
+`GIT_TAG v1.0`. To move to a later release, set `GIT_TAG` to a later tag from RayClay's
+[tags](https://github.com/impizulu/rayclay/tags) and configure again. To build without that
+download, clone RayClay once at the tag and point the configure at it (`GIT_TAG` is then not read):
 
 ```
-main.c              window options and the root layout
-src/theme.h         colours, as macros
-src/sidebar.h       the collapsible sidebar
-src/content.h       the tintable logo and the shortcut list
-src/titlebar.h      the custom titlebar and window controls
-assets/icons/       runtime SVG artwork and the window icon
+git clone --branch v1.0 --depth 1 https://github.com/impizulu/rayclay.git ../rayclay
+cmake -S . -B build "-DFETCHCONTENT_SOURCE_DIR_RAYCLAY=../rayclay"
 ```
 
-## Licences
+## Where things are
 
-The application code is MIT; see `LICENSE`. `assets/icons/` carries six icons from
-[Lucide](https://lucide.dev); their ISC and MIT terms are in
-`assets/icons/LICENSE-Lucide.md`. RayClay itself is MIT, and its own dependency
-notices ship with it.
+```
+src/main.c               the window's options; the only file compiled
+src/app/app.h            the root layout: titlebar, sidebar and the open page
+src/app/pages.h          the app's state, the pages and the table that lists them
+src/app/api.h            the app's requests to a server
+src/app/titlebar.h       the titlebar
+src/app/sidebar.h        the sidebar
+src/app/theme.h          sizes and colors
+src/platform/platform.h  the one place an operating system may be named (empty)
+assets/icons/            the icons, read at run time
+```
+
+The headers reach `main.c` through `app.h`, and their functions are `static inline`. To add a
+page, write its draw function in `pages.h`, put its icon in `assets/icons/` and give it a row in
+`PAGES`: the sidebar and the content area follow the table.
+
+The Network page asks GitHub's public API about RayClay's repository. To call your own server,
+change `REPO_URL`, the fields `Repo` keeps and the names `repo_read` reads in `api.h`, and the
+page's text in `pages.h`. On Linux RayClay builds its own HTTPS stack with the first build
+(x86-64 with GCC or Clang only; elsewhere the page says it was built without RayClay's network
+profile), and https needs the system's CA certificates.
+
+RayClay's [guides](https://github.com/impizulu/rayclay/tree/v1.0/docs) go further:
+`getting-started.md` explains a frame, its ids and requests (start once, read every frame),
+`ui.md` the classes, `api.md` every function, `desktop.md` the titlebar an app draws and how to
+ship a Windows app without its console window, `web.md` and `mobile.md` what the web and phones
+add, and `examples.md` the example apps.
+
+## Licenses
+
+The app's code is MIT (`LICENSE`). `house.svg`, `globe.svg`, `settings.svg` and `panel-left.svg`
+are from [Lucide](https://lucide.dev), under `assets/icons/LICENSE-Lucide.md`. The RayClay logo and
+the app icon are RayClay's marks, placeholders for your own. RayClay is MIT: ship its
+`third_parties/LICENSES.txt` (in `build/_deps/rayclay-src/`, or your clone) with your app.
