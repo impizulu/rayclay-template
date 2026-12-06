@@ -11,7 +11,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 include(FetchContent)
 FetchContent_Declare(rayclay
     GIT_REPOSITORY https://github.com/impizulu/rayclay.git
-    GIT_TAG        v1.0
+    GIT_TAG        v1.1
     GIT_SHALLOW    TRUE)
 FetchContent_MakeAvailable(rayclay)
 
