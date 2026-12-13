@@ -35,12 +35,12 @@ finds its icons wherever it starts from.
 ## The RayClay version
 
 The first configure downloads RayClay into `build/_deps/` at the tag `CMakeLists.txt` names,
-`GIT_TAG v1.1`. To move to a later release, set `GIT_TAG` to a later tag from RayClay's
+`GIT_TAG v1.2`. To move to a later release, set `GIT_TAG` to a later tag from RayClay's
 [tags](https://github.com/impizulu/rayclay/tags) and configure again. To build without that
 download, clone RayClay once at the tag and point the configure at it (`GIT_TAG` is then not read):
 
 ```
-git clone --branch v1.1 --depth 1 https://github.com/impizulu/rayclay.git ../rayclay
+git clone --branch v1.2 --depth 1 https://github.com/impizulu/rayclay.git ../rayclay
 cmake -S . -B build "-DFETCHCONTENT_SOURCE_DIR_RAYCLAY=../rayclay"
 ```
 
@@ -68,7 +68,7 @@ page's text in `pages.h`. On Linux RayClay builds its own HTTPS stack with the f
 (x86-64 with GCC or Clang only; elsewhere the page says it was built without RayClay's network
 profile), and https needs the system's CA certificates.
 
-RayClay's [guides](https://github.com/impizulu/rayclay/tree/v1.1/docs) go further:
+RayClay's [guides](https://github.com/impizulu/rayclay/tree/v1.2/docs) go further:
 `getting-started.md` explains a frame, its ids and requests (start once, read every frame),
 `ui.md` the classes, `api.md` every function, `desktop.md` the titlebar an app draws and how to
 ship a Windows app without its console window, `web.md` and `mobile.md` what the web and phones
